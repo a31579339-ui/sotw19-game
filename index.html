@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOTW 19 - السلم والثعبان</title>
+  <meta name="claude:search" content="Arabic snakes and ladders board game for SOTW 19 with play-vs-computer and two-player modes. After reaching square 100, players explore offline sessions, online sessions, workshops and a competition. Dark theme with a gold accent." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-card: #1e293b;
+      --accent-gold: #f59e0b;
+      --accent-gold-light: #fbbf24;
+      --accent-teal: #14b8a6;
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+      --accent-rose: #f43f5e;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .en-text {
+      font-family: 'Poppins', sans-serif;
+      direction: ltr;
+      text-align: left;
+      unicode-bidi: isolate;
+    }
+
+    /* Views System */
+    .view {
+      display: none;
+      width: 100%;
+      max-width: 960px;
+      padding: 16px;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .view.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Header */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--accent-gold-light);
+    }
+
+    .brand-pill {
+      background: linear-gradient(135deg, var(--accent-gold), #d97706);
+      color: #0f172a;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    /* Start Screen */
+    .start-card {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 36px 24px;
+      text-align: center;
+      max-width: 480px;
+      width: 100%;
+      margin-top: 30px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .start-card h1 {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+      background: linear-gradient(to left, #fbbf24, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .start-card p {
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      font-size: 1rem;
+    }
+
+    .mode-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-gold), #d97706);
+      color: #0f172a;
+      border: none;
+      padding: 14px 22px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      padding: 14px 22px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(59, 130, 246, 0.25);
+      transform: translateY(-2px);
+    }
+
+    /* Game Layout */
+    .game-layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      width: 100%;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .board-wrapper {
+      position: relative;
+      direction: ltr;
+      width: min(92vw, 500px);
+      height: min(92vw, 500px);
+      background: #0f172a;
+      border-radius: 18px;
+      padding: 6px;
+      border: 3px solid #334155;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(10, 1fr);
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .cell {
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 4px 9px 0 4px;
+      font-family: 'Poppins', 'Cairo', sans-serif;
+      font-size: clamp(0.7rem, 2.4vw, 1rem);
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: right;
+      background: #f8fafc;
+      color: #1e1b4b;
+      position: relative;
+      user-select: none;
+    }
+
+    .cell.alt { background: #e0e7ff; }
+    .cell.start-cell { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+    .cell.end-cell { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; }
+
+    #board-svg {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: calc(100% - 12px);
+      height: calc(100% - 12px);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .tokens-layer {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: calc(100% - 12px);
+      height: calc(100% - 12px);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .token {
+      position: absolute;
+      width: 6.5%;
+      height: 6.5%;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: left 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 900;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+      border: 2px solid #fff;
+    }
+
+    .token-p1 { background: #3b82f6; color: #fff; z-index: 12; }
+    .token-p2 { background: #f43f5e; color: #fff; z-index: 11; }
+
+    /* Control Panel */
+    .control-panel {
+      flex: 1;
+      min-width: 280px;
+      max-width: 380px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .players-status {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .player-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 2px solid transparent;
+      transition: all 0.25s;
+    }
+
+    .player-card.active-turn {
+      border-color: var(--accent-gold);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .player-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+    }
+
+    .dice-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 16px;
+    }
+
+    .dice-box {
+      width: 68px;
+      height: 68px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      transition: transform 0.3s ease;
+    }
+
+    .dice-box.rolling {
+      animation: shake 0.4s infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg) scale(1.05); }
+      25% { transform: rotate(-15deg) scale(1.1); }
+      75% { transform: rotate(15deg) scale(1.1); }
+    }
+
+    .status-log {
+      text-align: center;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      min-height: 28px;
+      font-weight: 600;
+    }
+
+    /* Modal Win Overlay */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .win-modal {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid var(--accent-gold);
+      border-radius: 26px;
+      padding: 32px 24px;
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(245, 158, 11, 0.25);
+    }
+
+    .sotw-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--accent-gold), #d97706);
+      color: #0f172a;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 6px 18px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    .winner-tag {
+      font-size: 0.95rem;
+      color: #38bdf8;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .win-modal h2 {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .win-modal p {
+      color: #cbd5e1;
+      font-size: 1.02rem;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .win-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Post-Win Pages Styling */
+    .page-header {
+      text-align: center;
+      margin-bottom: 24px;
+      max-width: 680px;
+    }
+
+    .page-header h1 {
+      font-size: clamp(1.5rem, 4vw, 2.1rem);
+      font-weight: 900;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      line-height: 1.7;
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      width: 100%;
+    }
+
+    .hub-card {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 26px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hub-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent-gold);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .hub-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-gold-light);
+    }
+
+    .hub-card h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+      direction: ltr;
+    }
+
+    .hub-card span {
+      font-size: 0.85rem;
+      color: var(--accent-gold-light);
+      font-weight: 700;
+    }
+
+    /* Sessions & Workshops Cards */
+    .items-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      width: 100%;
+    }
+
+    .session-card {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s;
+    }
+
+    .session-card:hover {
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    .session-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      direction: ltr;
+    }
+
+    .session-num {
+      min-width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    .session-title {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 1.02rem;
+      color: #f8fafc;
+      text-align: left;
+      line-height: 1.4;
+    }
+
+    .sub-tracks {
+      margin-top: 6px;
+      padding-left: 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .sub-track-item {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent-gold);
+    }
+
+    /* Competition Special Styling */
+    .comp-hero {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(139, 92, 246, 0.18));
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    .comp-hero h1 {
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-weight: 900;
+      color: var(--accent-gold-light);
+      margin-bottom: 8px;
+    }
+
+    .comp-hero h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+    }
+
+    .comp-hero p {
+      color: #cbd5e1;
+      max-width: 680px;
+      margin: 0 auto;
+      line-height: 1.8;
+    }
+
+    .comp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    .comp-box {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .comp-box h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .comp-box p {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+
+    .comp-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comp-list li {
+      background: rgba(15, 23, 42, 0.6);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      border-right: 3px solid var(--accent-gold);
+    }
+
+    .comp-footer-banner {
+      background: linear-gradient(135deg, var(--accent-gold), #d97706);
+      color: #0f172a;
+      padding: 18px 24px;
+      border-radius: 18px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
+    }
+
+    .nav-footer {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- VIEW 1: START SCREEN -->
+  <div id="view-start" class="view active">
+    <div class="start-card">
+      <div class="sotw-badge">SOTW 19</div>
+      <h1>لعبة السلم والثعبان</h1>
+      <p>انطلق من المربع 1 وحاول الوصول إلى القمة عند 100 لتكتشف خطوتك القادمة في SOTW 19!</p>
+      <div class="mode-buttons">
+        <button class="btn-primary" onclick="startGame('ai')">🤖 العب ضد الكمبيوتر</button>
+        <button class="btn-secondary" onclick="startGame('pvp')">👥 العب مع صديق</button>
+        <button class="icon-btn" style="justify-content:center; margin-top:6px;" onclick="showView('view-hub')">
+          🚀 اكتشف خطوتك القادمة مباشرة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: GAME BOARD -->
+  <div id="view-game" class="view">
+    <div class="top-bar">
+      <div class="brand-badge">
+        <span class="brand-pill">SOTW 19</span>
+        <span>السلم والثعبان</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="icon-btn" id="sound-btn" onclick="toggleSound()">🔊 الصوت</button>
+        <button class="icon-btn" onclick="showView('view-start')">🏠 الرئيسية</button>
+      </div>
+    </div>
+
+    <div class="game-layout">
+      <div class="board-wrapper">
+        <div class="board-grid" id="board-grid"></div>
+        <svg id="board-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+        <div class="tokens-layer">
+          <div id="token-1" class="token token-p1">1</div>
+          <div id="token-2" class="token token-p2">2</div>
+        </div>
+      </div>
+
+      <div class="control-panel">
+        <div class="players-status">
+          <div id="card-p1" class="player-card active-turn">
+            <div class="player-info">
+              <span class="dot" style="background:#3b82f6;"></span>
+              <span id="name-p1">أنت (اللاعب 1)</span>
+            </div>
+            <span id="pos-p1" style="font-weight:800; color:#60a5fa;">مربع: 1</span>
+          </div>
+
+          <div id="card-p2" class="player-card">
+            <div class="player-info">
+              <span class="dot" style="background:#f43f5e;"></span>
+              <span id="name-p2">الكمبيوتر</span>
+            </div>
+            <span id="pos-p2" style="font-weight:800; color:#fb7185;">مربع: 1</span>
+          </div>
+        </div>
+
+        <div class="dice-area">
+          <div id="dice-box" class="dice-box">🎲</div>
+          <div id="status-log" class="status-log">دورك الآن! ارمِ النرد للبدء</div>
+          <button id="roll-btn" class="btn-primary" onclick="rollDice()">🎲 ارمِ النرد</button>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button class="icon-btn" style="flex:1; justify-content:center;" onclick="resetGame()">🔄 إعادة اللعب</button>
+          <button id="back-to-win-btn" class="icon-btn" style="flex:1; justify-content:center; display:none; border-color:var(--accent-gold); color:var(--accent-gold-light);" onclick="openWinModal()">🏆 شاشة الفوز</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIN MODAL -->
+  <div id="win-modal" class="modal-overlay">
+    <div class="win-modal">
+      <div class="sotw-badge">SOTW 19</div>
+      <div id="winner-tag" class="winner-tag">الفائز: اللاعب 1</div>
+      <h2>مبروك! لقد وصلت إلى النهاية 🎉</h2>
+      <p>رحلتك لسه مخلصتش! دلوقتي جه الوقت تكتشف الفرص والتجارب اللي مستنياك في SOTW 19.</p>
+      <div class="win-actions">
+        <button class="btn-primary" onclick="goToHubFromWin()">🚀 اكتشف خطوتك القادمة</button>
+        <button class="icon-btn" style="justify-content:center;" onclick="closeWinModalAndReset()">🔄 العب مرة أخرى</button>
+        <button class="icon-btn" style="justify-content:center;" onclick="closeWinModalOnly()">👀 مراجعة لوحة اللعب</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: OPPORTUNITIES HUB -->
+  <div id="view-hub" class="view">
+    <div class="top-bar">
+      <div class="brand-badge">
+        <span class="brand-pill">SOTW 19</span>
+        <span>شوف خطوتك هتبدء منين</span>
+      </div>
+      <button class="icon-btn" onclick="returnFromHub()">↩️ رجوع</button>
+    </div>
+
+    <div class="page-header">
+      <h1>اكتشف خطوتك القادمة</h1>
+      <p>اختار المجال اللي حابب تكتشفه، وشوف إيه الفرص والتجارب اللي محضرينها ليك في SOTW 19.</p>
+    </div>
+
+    <div class="hub-grid">
+      <div class="hub-card" onclick="showView('view-offline')">
+        <div class="hub-icon">🏛️</div>
+        <h3 class="en-text">Offline Session</h3>
+        <span>استكشف الجلسات المباشرة ←</span>
+      </div>
+
+      <div class="hub-card" onclick="showView('view-online')">
+        <div class="hub-icon">💻</div>
+        <h3 class="en-text">Online Session</h3>
+        <span>استكشف الجلسات الأونلاين ←</span>
+      </div>
+
+      <div class="hub-card" onclick="showView('view-workshops')">
+        <div class="hub-icon">🛠️</div>
+        <h3 class="en-text">Workshops</h3>
+        <span>استكشف الورش العملية ←</span>
+      </div>
+
+      <div class="hub-card" onclick="showView('view-competition')">
+        <div class="hub-icon">🏆</div>
+        <h3 class="en-text">Competition</h3>
+        <span>اكتشف تفاصيل المسابقة ←</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 4: OFFLINE SESSION -->
+  <div id="view-offline" class="view">
+    <div class="top-bar">
+      <div class="brand-badge">
+        <span class="brand-pill">SOTW 19</span>
+        <span class="en-text">Offline Session</span>
+      </div>
+      <button class="icon-btn" onclick="showView('view-hub')">↩️ رجوع للفرص</button>
+    </div>
+
+    <div class="page-header">
+      <h1>اكتشف الـ <span class="en-text">Offline Sessions</span></h1>
+      <p>اتعرف على مجموعة من المجالات الصيدلانية المختلفة، واكتشف فرص جديدة للتعلم وتطوير مهاراتك المهنية من خلال جلسات تفاعلية مباشرة.</p>
+    </div>
+
+    <div class="items-list">
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num">1</div>
+          <div class="session-title">Clinical Pharmacy – Introduction</div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num">2</div>
+          <div class="session-title">Clinical Pharmacy Across Hospital Departments</div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num">3</div>
+          <div class="session-title">Pharmaceutical Industry</div>
+        </div>
+      </div>
+
+      <div class="session-card" style="grid-column: 1 / -1;">
+        <div class="session-top">
+          <div class="session-num">4</div>
+          <div class="session-title">Industrial Departments &amp; Career Paths</div>
+        </div>
+        <div class="sub-tracks">
+          <div class="sub-track-item">Production</div>
+          <div class="sub-track-item">Quality Control (QC)</div>
+          <div class="sub-track-item">Quality Assurance (QA)</div>
+          <div class="sub-track-item">Research &amp; Development (R&amp;D)</div>
+          <div class="sub-track-item">Regulatory Affairs</div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num">5</div>
+          <div class="session-title">Medical Representatives</div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num">6</div>
+          <div class="session-title">Community Pharmacy</div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num">7</div>
+          <div class="session-title">Content Creation</div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num">8</div>
+          <div class="session-title">Cosmetics</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn-secondary" style="max-width:260px;" onclick="showView('view-hub')">↩️ العودة إلى اكتشف خطوتك القادمة</button>
+    </div>
+  </div>
+
+  <!-- VIEW 5: ONLINE SESSION -->
+  <div id="view-online" class="view">
+    <div class="top-bar">
+      <div class="brand-badge">
+        <span class="brand-pill">SOTW 19</span>
+        <span class="en-text">Online Session</span>
+      </div>
+      <button class="icon-btn" onclick="showView('view-hub')">↩️ رجوع للفرص</button>
+    </div>
+
+    <div class="page-header">
+      <h1>اكتشف الـ <span class="en-text">Online Sessions</span></h1>
+      <p>اتعلم من أي مكان! استكشف مجالات مختلفة في سوق العمل الصيدلي، ووسّع معرفتك واكتسب مهارات جديدة من خلال جلسات أونلاين.</p>
+    </div>
+
+    <div class="items-list">
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num">1</div>
+          <div class="session-title">Clinical Pharmacy</div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num">2</div>
+          <div class="session-title">Pharmaceutical Industry</div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num">3</div>
+          <div class="session-title">Medical Representative</div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num">4</div>
+          <div class="session-title">Marketing</div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num">5</div>
+          <div class="session-title">Content Creation</div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num">6</div>
+          <div class="session-title">Cosmetics</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn-secondary" style="max-width:260px;" onclick="showView('view-hub')">↩️ العودة إلى اكتشف خطوتك القادمة</button>
+    </div>
+  </div>
+
+  <!-- VIEW 6: WORKSHOPS -->
+  <div id="view-workshops" class="view">
+    <div class="top-bar">
+      <div class="brand-badge">
+        <span class="brand-pill">SOTW 19</span>
+        <span class="en-text">Workshops</span>
+      </div>
+      <button class="icon-btn" onclick="showView('view-hub')">↩️ رجوع للفرص</button>
+    </div>
+
+    <div class="page-header">
+      <h1>اكتشف الـ <span class="en-text">Workshops</span></h1>
+      <p>مش مجرد معلومات نظرية! هنا هتتعلم بالتطبيق العملي، وتواجه تحديات واقعية، وتطوّر مهاراتك من خلال تجارب تفاعلية تساعدك تستعد لسوق العمل.</p>
+    </div>
+
+    <div class="items-list">
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num" style="background:rgba(245,158,11,0.15); color:#fbbf24;">1</div>
+          <div class="session-title">Problem Solving in Pharmaceutical Industry</div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num" style="background:rgba(245,158,11,0.15); color:#fbbf24;">2</div>
+          <div class="session-title">How to Make a Decision in OTC</div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num" style="background:rgba(245,158,11,0.15); color:#fbbf24;">3</div>
+          <div class="session-title">Negotiation &amp; Persuasion</div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num" style="background:rgba(245,158,11,0.15); color:#fbbf24;">4</div>
+          <div class="session-title">Cosmetic Ingredients &amp; Product Formulation</div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-top">
+          <div class="session-num" style="background:rgba(245,158,11,0.15); color:#fbbf24;">5</div>
+          <div class="session-title">Clinical Case Simulation</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn-secondary" style="max-width:260px;" onclick="showView('view-hub')">↩️ العودة إلى اكتشف خطوتك القادمة</button>
+    </div>
+  </div>
+
+  <!-- VIEW 7: COMPETITION -->
+  <div id="view-competition" class="view">
+    <div class="top-bar">
+      <div class="brand-badge">
+        <span class="brand-pill">SOTW 19</span>
+        <span class="en-text">Competition</span>
+      </div>
+      <button class="icon-btn" onclick="showView('view-hub')">↩️ رجوع للفرص</button>
+    </div>
+
+    <div class="comp-hero">
+      <div class="sotw-badge">💡 مسابقة الابتكار والمشروعات</div>
+      <h1>فكرتك ممكن تكون بداية حاجة كبيرة!</h1>
+      <h2>من مجرد فكرة إلى مشروع له تأثير.</h2>
+      <p>عندك فكرة مبتكرة أو مشروع نفسك تطوره؟ دي فرصتك إنك تعرض شغلك، وتشارك فكرتك مع متخصصين، وتثبت إمكانيات مشروعك وسط مجموعة من الأفكار المتميزة.</p>
+    </div>
+
+    <div class="comp-grid">
+      <div class="comp-box">
+        <h3>⚖️ كيف ستتم المنافسة؟</h3>
+        <p>هتتم مراجعة وتقييم الأفكار والمشروعات من خلال لجنة متخصصة من المحكمين، بناءً على مجموعة من المعايير، أهمها:</p>
+        <ul class="comp-list">
+          <li>مدى الابتكار والتميز في الفكرة.</li>
+          <li>إمكانية تطبيق المشروع على أرض الواقع.</li>
+          <li>القيمة والتأثير المتوقع للمشروع.</li>
+        </ul>
+      </div>
+
+      <div class="comp-box">
+        <h3>🌟 ماذا ينتظرك؟</h3>
+        <ul class="comp-list">
+          <li>فرصة لعرض مشروعك أمام لجنة متخصصة.</li>
+          <li>الحصول على تقييم احترافي وملاحظات تساعدك على تطوير فكرتك.</li>
+          <li>تكريم المشروعات والأفكار المتميزة.</li>
+          <li>إتاحة فرص للمشروعات الواعدة للحصول على التوجيه والدعم اللازم لتطويرها، مع إمكانية الاستفادة من فرص الاحتضان والتطوير.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="comp-footer-banner">
+      متخليش فكرتك مجرد فكرة.. ابدأ خطوتك وخلي ليها تأثير! 🚀
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn-secondary" style="max-width:260px;" onclick="showView('view-hub')">↩️ العودة إلى اكتشف خطوتك القادمة</button>
+    </div>
+  </div>
+
+  <script>
+    // Game State
+    let gameMode = 'ai';
+    let positions = { 1: 1, 2: 1 };
+    let currentPlayer = 1;
+    let isRolling = false;
+    let gameWon = false;
+    let soundEnabled = true;
+
+    const ladders = {
+      4: 25,
+      13: 46,
+      33: 49,
+      42: 63,
+      50: 69,
+      62: 81,
+      74: 92
+    };
+
+    const snakes = {
+      27: 5,
+      40: 3,
+      43: 18,
+      54: 31,
+      66: 45,
+      76: 58,
+      89: 53,
+      99: 41
+    };
+
+    // Audio Synthesizer
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type, duration) {
+      if (!soundEnabled) return;
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-btn').textContent = soundEnabled ? '🔊 الصوت' : '🔇 صامت';
+    }
+
+    // Navigation
+    function showView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function returnFromHub() {
+      if (gameWon) {
+        showView('view-game');
+        openWinModal();
+      } else if (positions[1] > 1 || positions[2] > 1) {
+        showView('view-game');
+      } else {
+        showView('view-start');
+      }
+    }
+
+    // Board Coordinate Math (1 at Bottom-Right, 100 at Top-Left)
+    function getCellCoords(num) {
+      const zeroIdx = num - 1;
+      const rowFromBottom = Math.floor(zeroIdx / 10);
+      const colInRow = zeroIdx % 10;
+      const visualRow = 9 - rowFromBottom;
+      // Even rows from bottom (0, 2, 4...) go Right-to-Left (col 9 down to 0)
+      // Odd rows from bottom (1, 3, 5...) go Left-to-Right (col 0 up to 9)
+      const visualCol = (rowFromBottom % 2 === 0) ? (9 - colInRow) : colInRow;
+      return {
+        x: (visualCol + 0.5) * 10,
+        y: (visualRow + 0.5) * 10
+      };
+    }
+
+    function buildBoard() {
+      const grid = document.getElementById('board-grid');
+      grid.innerHTML = '';
+
+      for (let visualRow = 0; visualRow < 10; visualRow++) {
+        const rowFromBottom = 9 - visualRow;
+        for (let visualCol = 0; visualCol < 10; visualCol++) {
+          const colInRow = (rowFromBottom % 2 === 0) ? (9 - visualCol) : visualCol;
+          const cellNum = rowFromBottom * 10 + colInRow + 1;
+
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          if ((visualRow + visualCol) % 2 === 1) cell.classList.add('alt');
+          if (cellNum === 1) cell.classList.add('start-cell');
+          if (cellNum === 100) cell.classList.add('end-cell');
+          if (cellNum === 1) cell.innerHTML = '<span>1 🏁</span>';
+          else if (cellNum === 100) cell.innerHTML = '<span>100<br>👑</span>';
+          else cell.textContent = cellNum;
+          grid.appendChild(cell);
+        }
+      }
+      drawSnakesAndLadders();
+      updateTokensUI();
+    }
+
+    function drawSnakesAndLadders() {
+      const svg = document.getElementById('board-svg');
+      svg.innerHTML = '';
+      const NS = 'http://www.w3.org/2000/svg';
+      const add = (tag, attrs) => {
+        const el = document.createElementNS(NS, tag);
+        for (const k in attrs) el.setAttribute(k, attrs[k]);
+        svg.appendChild(el);
+        return el;
+      };
+
+      // Ladders: two orange rails + yellow rungs
+      Object.entries(ladders).forEach(([start, end]) => {
+        const a = getCellCoords(Number(start));
+        const b = getCellCoords(Number(end));
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const len = Math.hypot(dx, dy);
+        const px = (-dy / len) * 1.4, py = (dx / len) * 1.4;
+
+        add('line', { x1: a.x - px, y1: a.y - py, x2: b.x - px, y2: b.y - py, stroke: '#b45309', 'stroke-width': 1, 'stroke-linecap': 'round' });
+        add('line', { x1: a.x + px, y1: a.y + py, x2: b.x + px, y2: b.y + py, stroke: '#d97706', 'stroke-width': 1, 'stroke-linecap': 'round' });
+
+        const n = Math.max(3, Math.round(len / 4.2));
+        for (let i = 1; i < n; i++) {
+          const t = i / n;
+          const rx = a.x + dx * t, ry = a.y + dy * t;
+          add('line', { x1: rx - px, y1: ry - py, x2: rx + px, y2: ry + py, stroke: '#fbbf24', 'stroke-width': 0.7, 'stroke-linecap': 'round' });
+        }
+      });
+
+      // Snakes: colored S-curve body, dashed yellow center, round head with eyes
+      const snakeColors = ['#ef4444', '#a855f7', '#ec4899', '#10b981'];
+      Object.entries(snakes).forEach(([head, tail], idx) => {
+        const a = getCellCoords(Number(head));
+        const b = getCellCoords(Number(tail));
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const len = Math.hypot(dx, dy);
+        const nx = -dy / len, ny = dx / len;
+        const off = Math.min(8, len * 0.22) * (idx % 2 ? -1 : 1);
+        const c1x = a.x + dx * 0.33 + nx * off, c1y = a.y + dy * 0.33 + ny * off;
+        const c2x = a.x + dx * 0.66 - nx * off, c2y = a.y + dy * 0.66 - ny * off;
+        const d = `M ${a.x} ${a.y} C ${c1x} ${c1y} ${c2x} ${c2y} ${b.x} ${b.y}`;
+        const color = snakeColors[idx % snakeColors.length];
+
+        add('path', { d, fill: 'none', stroke: color, 'stroke-width': 2.2, 'stroke-linecap': 'round' });
+        add('path', { d, fill: 'none', stroke: '#fde68a', 'stroke-width': 0.45, 'stroke-dasharray': '1.3 1.3', 'stroke-linecap': 'round' });
+        add('circle', { cx: a.x, cy: a.y, r: 2.2, fill: color, stroke: '#fff', 'stroke-width': 0.5 });
+        add('circle', { cx: a.x - 0.75, cy: a.y - 0.1, r: 0.4, fill: '#fff' });
+        add('circle', { cx: a.x + 0.75, cy: a.y - 0.1, r: 0.4, fill: '#fff' });
+      });
+    }
+
+    function updateTokensUI() {
+      const c1 = getCellCoords(positions[1]);
+      const c2 = getCellCoords(positions[2]);
+      const sameCell = positions[1] === positions[2];
+
+      const t1 = document.getElementById('token-1');
+      const t2 = document.getElementById('token-2');
+
+      t1.style.left = (sameCell ? c1.x - 1.5 : c1.x) + '%';
+      t1.style.top = c1.y + '%';
+
+      t2.style.left = (sameCell ? c2.x + 1.5 : c2.x) + '%';
+      t2.style.top = c2.y + '%';
+
+      document.getElementById('pos-p1').textContent = `مربع: ${positions[1]}`;
+      document.getElementById('pos-p2').textContent = `مربع: ${positions[2]}`;
+    }
+
+    function startGame(mode) {
+      gameMode = mode;
+      document.getElementById('name-p1').textContent = mode === 'ai' ? 'أنت (اللاعب 1)' : 'اللاعب 1';
+      document.getElementById('name-p2').textContent = mode === 'ai' ? 'الكمبيوتر' : 'اللاعب 2';
+      resetGame();
+      showView('view-game');
+    }
+
+    function resetGame() {
+      positions = { 1: 1, 2: 1 };
+      currentPlayer = 1;
+      isRolling = false;
+      gameWon = false;
+      document.getElementById('win-modal').classList.remove('show');
+      document.getElementById('back-to-win-btn').style.display = 'none';
+      document.getElementById('roll-btn').disabled = false;
+      document.getElementById('dice-box').textContent = '🎲';
+      updateTurnUI();
+      updateTokensUI();
+    }
+
+    function updateTurnUI() {
+      document.getElementById('card-p1').classList.toggle('active-turn', currentPlayer === 1);
+      document.getElementById('card-p2').classList.toggle('active-turn', currentPlayer === 2);
+
+      const log = document.getElementById('status-log');
+      if (gameWon) return;
+
+      if (currentPlayer === 1) {
+        log.textContent = gameMode === 'ai' ? 'دورك الآن! ارمِ النرد' : 'دور اللاعب 1! ارمِ النرد';
+      } else {
+        log.textContent = gameMode === 'ai' ? 'الكمبيوتر يفكر ويرمي النرد...' : 'دور اللاعب 2! ارمِ النرد';
+      }
+    }
+
+    function rollDice() {
+      if (isRolling || gameWon) return;
+      isRolling = true;
+      document.getElementById('roll-btn').disabled = true;
+
+      const diceBox = document.getElementById('dice-box');
+      diceBox.classList.add('rolling');
+      playTone(300, 'triangle', 0.15);
+
+      let ticks = 0;
+      const interval = setInterval(() => {
+        diceBox.textContent = Math.floor(Math.random() * 6) + 1;
+        ticks++;
+        if (ticks >= 8) {
+          clearInterval(interval);
+          diceBox.classList.remove('rolling');
+          const rolled = Math.floor(Math.random() * 6) + 1;
+          diceBox.textContent = rolled;
+          handleMove(rolled);
+        }
+      }, 60);
+    }
+
+    function handleMove(steps) {
+      const pName = currentPlayer === 1
+        ? (gameMode === 'ai' ? 'أنت' : 'اللاعب 1')
+        : (gameMode === 'ai' ? 'الكمبيوتر' : 'اللاعب 2');
+
+      const log = document.getElementById('status-log');
+      let target = positions[currentPlayer] + steps;
+
+      if (target > 100) {
+        log.textContent = `${pName} رمى ${steps} — تحتاج رقم دقيق للوصول لـ 100!`;
+        playTone(200, 'sine', 0.2);
+        setTimeout(nextTurn, 1100);
+        return;
+      }
+
+      positions[currentPlayer] = target;
+      updateTokensUI();
+      playTone(440, 'sine', 0.12);
+      log.textContent = `${pName} تحرك ${steps} خطوات إلى المربع ${target}`;
+
+      setTimeout(() => {
+        if (ladders[target]) {
+          positions[currentPlayer] = ladders[target];
+          updateTokensUI();
+          playTone(660, 'triangle', 0.35);
+          log.textContent = `🪜 رائع! ${pName} صعد السلم إلى المربع ${ladders[target]}`;
+        } else if (snakes[target]) {
+          positions[currentPlayer] = snakes[target];
+          updateTokensUI();
+          playTone(160, 'sawtooth', 0.4);
+          log.textContent = `🐍 أوه! لدغة ثعبان أعادت ${pName} إلى المربع ${snakes[target]}`;
+        }
+
+        if (positions[currentPlayer] === 100) {
+          triggerWin(pName);
+        } else {
+          setTimeout(nextTurn, 900);
+        }
+      }, 500);
+    }
+
+    function nextTurn() {
+      isRolling = false;
+      currentPlayer = currentPlayer === 1 ? 2 : 1;
+      updateTurnUI();
+
+      if (currentPlayer === 2 && gameMode === 'ai' && !gameWon) {
+        setTimeout(rollDice, 800);
+      } else {
+        document.getElementById('roll-btn').disabled = false;
+      }
+    }
+
+    function triggerWin(winnerName) {
+      gameWon = true;
+      isRolling = false;
+      playTone(523, 'triangle', 0.15);
+      setTimeout(() => playTone(659, 'triangle', 0.15), 150);
+      setTimeout(() => playTone(784, 'triangle', 0.4), 300);
+
+      document.getElementById('winner-tag').textContent = `الفائز: ${winnerName}`;
+      document.getElementById('status-log').textContent = `🎉 مبروك! ${winnerName} وصل إلى 100!`;
+      document.getElementById('back-to-win-btn').style.display = 'inline-flex';
+      openWinModal();
+    }
+
+    function openWinModal() {
+      document.getElementById('win-modal').classList.add('show');
+    }
+
+    function closeWinModalOnly() {
+      document.getElementById('win-modal').classList.remove('show');
+    }
+
+    function closeWinModalAndReset() {
+      resetGame();
+    }
+
+    function goToHubFromWin() {
+      document.getElementById('win-modal').classList.remove('show');
+      showView('view-hub');
+    }
+
+    // Initialize Board on Load
+    window.addEventListener('DOMContentLoaded', buildBoard);
+  </script>
+</body>
+</html>
